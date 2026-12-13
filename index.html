@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EconObs — Research Laboratory for Financial Intelligence & Economic Observation</title>
+  <meta name="description" content="EconObs investigates the engineering of automated observation systems for economic and financial data — enabling intelligence collection, correlation, and analysis across public and proprietary sources." />
+
+  <!-- Google Fonts: Montserrat & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            matrix: '#080C0A',
+            charcoal: '#121814',
+            charcoalLight: '#17201A',
+            neon: '#00FF66',
+            emeraldDeep: '#004D25',
+            mint: '#88FFC2',
+            slateMuted: '#6B7D72',
+            offWhite: '#E6F2EC',
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            neon: '0 0 20px rgba(0, 255, 102, 0.18)',
+            neonStrong: '0 0 32px rgba(0, 255, 102, 0.35)',
+            card: '0 10px 30px -10px rgba(0, 0, 0, 0.75)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Palette & Scrollbar */
+    :root {
+      --bg-matrix: #080C0A;
+      --surface-charcoal: #121814;
+      --accent-neon: #00FF66;
+      --accent-emerald: #004D25;
+      --accent-mint: #88FFC2;
+      --text-slate: #6B7D72;
+      --text-main: #E6F2EC;
+    }
+
+    body {
+      background-color: var(--bg-matrix);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080C0A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #004D25;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00FF66;
+    }
+
+    /* Background Pattern: Hexagonal & PCB Mesh Motif */
+    .bg-hex-grid {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cg fill='none' stroke='%2300FF66' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M30 0l30 17.32v34.64L30 69.28 0 51.96V17.32L30 0zm0 104l30-17.32V52.04L30 34.72 0 52.04v34.64L30 104z'/%3E%3Ccircle cx='30' cy='0' r='1.5' fill='%2300FF66' fill-opacity='0.12'/%3E%3Ccircle cx='0' cy='52' r='1.5' fill='%2300FF66' fill-opacity='0.12'/%3E%3Ccircle cx='60' cy='52' r='1.5' fill='%2300FF66' fill-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Subtle PCB Circuit Overlay */
+    .pcb-trace-mask {
+      mask-image: radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 1) 15%, rgba(0, 0, 0, 0.15) 75%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 1) 15%, rgba(0, 0, 0, 0.15) 75%, transparent 100%);
+    }
+
+    /* Card Hover & Glow Border */
+    .tech-card {
+      background: linear-gradient(145deg, rgba(18, 24, 20, 0.92) 0%, rgba(11, 16, 13, 0.96) 100%);
+      border: 1px solid rgba(0, 255, 102, 0.16);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .tech-card:hover {
+      border-color: rgba(0, 255, 102, 0.55);
+      box-shadow: 0 0 28px rgba(0, 255, 102, 0.12), inset 0 0 18px rgba(0, 77, 37, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* Neon Text Glow */
+    .neon-text-glow {
+      text-shadow: 0 0 18px rgba(0, 255, 102, 0.38);
+    }
+
+    /* Subtle Pulse Animation for Node Points */
+    @keyframes pulseNode {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .node-pulse {
+      animation: pulseNode 3.6s infinite ease-in-out;
+      transform-origin: center;
+    }
+    .node-pulse-delay {
+      animation: pulseNode 4.2s infinite ease-in-out 1.4s;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body class="bg-matrix text-offWhite bg-hex-grid min-h-screen flex flex-col selection:bg-neon selection:text-matrix">
+
+  <!-- Ambient Top Radial Glow & PCB SVG Motif -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-48 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-neon/10 blur-[140px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[520px] h-[520px] rounded-full bg-emeraldDeep/25 blur-[130px]"></div>
+    <svg class="w-full h-full opacity-20 pcb-trace-mask" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="pcb-circuit" width="240" height="240" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 20 65 L 55 100 L 130 100 L 155 125 L 240 125" fill="none" stroke="#004D25" stroke-width="1.2" />
+          <path d="M 0 180 L 75 180 L 105 150 L 190 150 L 215 175 L 215 240" fill="none" stroke="#00FF66" stroke-opacity="0.22" stroke-width="1" />
+          <circle cx="55" cy="100" r="3" fill="#080C0A" stroke="#00FF66" stroke-opacity="0.45" stroke-width="1.2" />
+          <circle cx="155" cy="125" r="2.5" fill="#00FF66" fill-opacity="0.35" />
+          <circle cx="105" cy="150" r="3" fill="#080C0A" stroke="#004D25" stroke-width="1.5" />
+          <circle cx="190" cy="150" r="2" fill="#88FFC2" fill-opacity="0.3" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#pcb-circuit)" />
+    </svg>
+  </div>
+
+  <!-- Sticky Glassmorphic Navigation Header -->
+  <header class="sticky top-0 z-50 bg-matrix/90 backdrop-blur-md border-b border-neon/20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+      
+      <!-- Brand Identity: Custom SVG Emblem + Wordmark + Version Pill -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <!-- Custom Geometric EconObs Cyber-Network Globe & Magnifier SVG -->
+        <div class="relative w-10 h-10 flex-shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_8px_rgba(0,255,102,0.45)] transition-transform duration-300 group-hover:scale-105" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer Glowing Ring -->
+            <circle cx="30" cy="30" r="25" stroke="#00FF66" stroke-width="1.8" />
+            <circle cx="30" cy="30" r="21" stroke="#004D25" stroke-width="1.4" stroke-dasharray="4 3" />
+            <!-- Network Mesh Lines -->
+            <path d="M16 24 L25 16 L38 18 L44 29 L36 41 L21 40 Z" stroke="#00FF66" stroke-opacity="0.55" stroke-width="1.1" />
+            <path d="M25 16 L30 29 L44 29 M16 24 L30 29 L36 41 M21 40 L30 29 L38 18" stroke="#88FFC2" stroke-opacity="0.45" stroke-width="1" />
+            <!-- Analytical Rising Sparkline -->
+            <polyline points="15,34 22,28 28,31 36,21 43,23" stroke="#00FF66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Network Nodes -->
+            <circle cx="25" cy="16" r="2.2" fill="#00FF66" />
+            <circle cx="38" cy="18" r="2" fill="#88FFC2" />
+            <circle cx="44" cy="29" r="2.2" fill="#00FF66" />
+            <circle cx="36" cy="41" r="2" fill="#88FFC2" />
+            <circle cx="21" cy="40" r="2.2" fill="#00FF66" />
+            <circle cx="16" cy="24" r="2" fill="#88FFC2" />
+            <circle cx="30" cy="29" r="2.6" fill="#080C0A" stroke="#00FF66" stroke-width="1.6" />
+            <!-- Observation Lens Handle Accent -->
+            <line x1="48.5" y1="48.5" x2="58" y2="58" stroke="#00FF66" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="font-extrabold text-xl sm:text-2xl tracking-tight text-neon neon-text-glow">EconObs</span>
+          <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-emeraldDeep/60 text-mint border border-neon/35 tracking-wider">
+            v0.1.0
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Anchor Links -->
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-slateMuted">
+        <a href="#overview" class="hover:text-neon transition-colors" data-i18n="nav_overview">Overview</a>
+        <a href="#research" class="hover:text-neon transition-colors" data-i18n="nav_research">Research</a>
+        <a href="#projects" class="hover:text-neon transition-colors" data-i18n="nav_projects">Projects</a>
+        <a href="#collaboration" class="hover:text-neon transition-colors" data-i18n="nav_collab">Collaboration</a>
+        <a href="#ecosystem" class="hover:text-neon transition-colors" data-i18n="nav_ecosystem">Ecosystem</a>
+      </nav>
+
+      <!-- Right Controls: EN | PT Switcher + Mobile Menu Trigger -->
+      <div class="flex items-center gap-2.5">
+        <!-- Language Toggle matching [EN] | [PT] -->
+        <div class="inline-flex items-center rounded-lg bg-charcoal border border-neon/25 p-1 font-mono text-xs" role="group" aria-label="Language switcher">
+          <button
+            id="btn-lang-en"
+            type="button"
+            onclick="setLanguage('en')"
+            class="px-2.5 py-1 rounded-md font-bold transition-all bg-neon text-matrix shadow-sm cursor-pointer"
+          >
+            EN
+          </button>
+          <span class="text-slateMuted px-1 select-none">|</span>
+          <button
+            id="btn-lang-pt"
+            type="button"
+            onclick="setLanguage('pt')"
+            class="px-2.5 py-1 rounded-md font-medium text-slateMuted hover:text-offWhite transition-all cursor-pointer"
+          >
+            PT
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Toggle Menu"
+          onclick="toggleMobileMenu()"
+          class="md:hidden p-2 rounded-lg bg-charcoal border border-neon/25 text-neon hover:bg-emeraldDeep/40 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path id="menu-icon-path" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-neon/15 bg-charcoal/95 backdrop-blur-lg px-4 py-3 space-y-2">
+      <a href="#overview" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg text-sm font-semibold text-offWhite hover:bg-emeraldDeep/40 hover:text-neon" data-i18n="nav_overview">Overview</a>
+      <a href="#research" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg text-sm font-semibold text-offWhite hover:bg-emeraldDeep/40 hover:text-neon" data-i18n="nav_research">Research</a>
+      <a href="#projects" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg text-sm font-semibold text-offWhite hover:bg-emeraldDeep/40 hover:text-neon" data-i18n="nav_projects">Projects</a>
+      <a href="#collaboration" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg text-sm font-semibold text-offWhite hover:bg-emeraldDeep/40 hover:text-neon" data-i18n="nav_collab">Collaboration</a>
+      <a href="#ecosystem" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-lg text-sm font-semibold text-offWhite hover:bg-emeraldDeep/40 hover:text-neon" data-i18n="nav_ecosystem">Ecosystem</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="relative z-10 flex-grow">
+
+    <!-- HERO SECTION -->
+    <section class="pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Status Badges (License: Apache 2.0 | Maintained: yes | README Reference) -->
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+            <a href="https://github.com/EconObs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md overflow-hidden border border-neon/30 bg-charcoal hover:border-neon transition-colors">
+              <span class="px-2.5 py-1 bg-charcoalLight text-slateMuted">License</span>
+              <span class="px-2.5 py-1 bg-emeraldDeep/70 text-neon font-semibold">Apache 2.0</span>
+            </a>
+            <a href="https://github.com/EconObs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md overflow-hidden border border-neon/30 bg-charcoal hover:border-neon transition-colors">
+              <span class="px-2.5 py-1 bg-charcoalLight text-slateMuted">Maintained?</span>
+              <span class="px-2.5 py-1 bg-neon/15 text-neon font-semibold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-neon animate-ping"></span>
+                yes
+              </span>
+            </a>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slateMuted/30 bg-charcoal/80 text-mint">
+              <span class="text-slateMuted">$</span> <span id="active-readme-badge">README.md</span>
+            </span>
+          </div>
+
+          <!-- Organization Headline -->
+          <div class="space-y-3">
+            <p class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-mint/90 font-semibold">
+              SOFTWARE ENGINEERING &bull; DATA ANALYSIS &bull; FININT
+            </p>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-offWhite leading-[1.08]">
+              <span class="text-neon neon-text-glow">EconObs</span>
+            </h1>
+            <h2 class="text-xl sm:text-2xl lg:text-[26px] font-bold text-mint leading-snug" data-i18n="hero_subtitle">
+              Research Laboratory for Financial Intelligence &amp; Economic Observation
+            </h2>
+          </div>
+
+          <!-- Mission Description -->
+          <p class="text-base sm:text-lg text-offWhite/85 leading-relaxed max-w-3xl" data-i18n="hero_mission">
+            <strong class="text-neon font-semibold">EconObs</strong> investigates the engineering of automated observation systems for economic and financial data — enabling intelligence collection, correlation, and analysis across public and proprietary sources.
+          </p>
+
+          <!-- Highlighted Quote Block -->
+          <blockquote class="relative pl-5 py-3 pr-4 rounded-r-xl bg-charcoal/90 border-l-4 border-neon shadow-neon max-w-2xl">
+            <p class="font-mono text-sm sm:text-base italic text-mint font-medium" data-i18n="hero_quote">
+              “Intelligence begins with systematic observation.”
+            </p>
+          </blockquote>
+
+          <!-- Primary CTA Buttons: GitHub & GitLab -->
+          <div class="pt-2 flex flex-wrap items-center gap-4">
+            <a
+              href="https://github.com/EconObs"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-neon text-matrix font-bold text-sm tracking-wide shadow-neon hover:shadow-neonStrong hover:bg-mint transition-all"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+              </svg>
+              <span>GitHub / EconObs</span>
+            </a>
+
+            <a
+              href="https://gitlab.com/EconObs"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-charcoal text-offWhite font-bold text-sm tracking-wide border border-neon/40 hover:border-neon hover:bg-emeraldDeep/40 hover:text-neon transition-all"
+            >
+              <svg class="w-5 h-5 text-neon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.955 13.587l-1.342-4.135-2.664-8.189a.455.455 0 00-.867 0L16.418 9.45H7.582L4.918 1.263a.455.455 0 00-.867 0L1.387 9.452.045 13.587a.924.924 0 00.331 1.023L12 23.054l11.624-8.443a.92.92 0 00.331-1.024" />
+              </svg>
+              <span>GitLab / EconObs</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Visual Panel: Brand Emblem & Telemetry Motif -->
+        <div class="lg:col-span-4 flex justify-center">
+          <div class="tech-card rounded-2xl p-6 sm:p-8 w-full max-w-sm relative overflow-hidden">
+            <!-- Corner Brackets -->
+            <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-neon/60 rounded-tl"></div>
+            <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-neon/60 rounded-tr"></div>
+            <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-neon/60 rounded-bl"></div>
+            <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-neon/60 rounded-br"></div>
+
+            <div class="flex flex-col items-center text-center space-y-5">
+              <!-- Large Brand Kit Circular Emblem -->
+              <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full bg-neon/10 blur-xl"></div>
+                <svg viewBox="0 0 200 200" class="w-full h-full relative z-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Outer Neon Halo -->
+                  <circle cx="100" cy="100" r="90" stroke="#00FF66" stroke-width="2.5" />
+                  <circle cx="100" cy="100" r="82" stroke="#004D25" stroke-width="2" />
+                  <circle cx="100" cy="100" r="74" stroke="#00FF66" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="6 4" />
+
+                  <!-- Hexagonal Inner Core -->
+                  <polygon points="100,32 158,66 158,134 100,168 42,134 42,66" stroke="#004D25" stroke-width="1.5" fill="#080C0A" fill-opacity="0.6" />
+
+                  <!-- Complex Network Constellation -->
+                  <g stroke="#00FF66" stroke-opacity="0.55" stroke-width="1.2">
+                    <line x1="100" y1="45" x2="142" y2="74" />
+                    <line x1="142" y1="74" x2="136" y2="128" />
+                    <line x1="136" y1="128" x2="88" y2="148" />
+                    <line x1="88" y1="148" x2="56" y2="112" />
+                    <line x1="56" y1="112" x2="68" y2="66" />
+                    <line x1="68" y1="66" x2="100" y2="45" />
+                    <line x1="100" y1="45" x2="100" y2="96" />
+                    <line x1="142" y1="74" x2="100" y2="96" />
+                    <line x1="136" y1="128" x2="100" y2="96" />
+                    <line x1="88" y1="148" x2="100" y2="96" />
+                    <line x1="56" y1="112" x2="100" y2="96" />
+                    <line x1="68" y1="66" x2="100" y2="96" />
+                  </g>
+
+                  <!-- Analytical Candlestick / Trend Overlay -->
+                  <polyline points="54,116 74,98 92,106 116,74 144,64" stroke="#88FFC2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <!-- Glowing Nodes -->
+                  <circle cx="100" cy="45" r="4" fill="#00FF66" class="node-pulse" />
+                  <circle cx="142" cy="74" r="4.5" fill="#00FF66" />
+                  <circle cx="136" cy="128" r="3.8" fill="#88FFC2" class="node-pulse-delay" />
+                  <circle cx="88" cy="148" r="4" fill="#00FF66" />
+                  <circle cx="56" cy="112" r="3.8" fill="#88FFC2" />
+                  <circle cx="68" cy="66" r="4" fill="#00FF66" class="node-pulse" />
+                  <circle cx="100" cy="96" r="6" fill="#080C0A" stroke="#00FF66" stroke-width="2.5" />
+                </svg>
+              </div>
+
+              <!-- Telemetry Status Block -->
+              <div class="w-full pt-2 border-t border-neon/15 font-mono text-xs text-left space-y-1.5">
+                <div class="flex justify-between">
+                  <span class="text-slateMuted">ORG_ID:</span>
+                  <span class="text-offWhite font-semibold">econobs-lab</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slateMuted">DOMAIN:</span>
+                  <span class="text-neon">FININT / ECON-OBS</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slateMuted">RELEASE:</span>
+                  <span class="text-mint">v0.1.0-alpha</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slateMuted">PROTOCOL:</span>
+                  <span class="text-offWhite">OPEN-SOURCE / REPRODUCIBLE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CORE FOCUS PILLARS (OVERVIEW) -->
+    <section id="overview" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-neon/15">
+      <div class="mb-10 sm:mb-12">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon mb-2">
+          <span class="w-2 h-2 rounded-full bg-neon"></span>
+          <span data-i18n="pillars_kicker">01 // INDEPENDENT RESEARCH FOCUS</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-offWhite tracking-tight" data-i18n="pillars_title">
+          Core Engineering &amp; Observation Pillars
+        </h2>
+      </div>
+
+      <!-- 4-Card Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Pillar 1: Financial Intelligence (FININT) -->
+        <article class="tech-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-12 h-12 rounded-xl bg-emeraldDeep/50 border border-neon/35 flex items-center justify-center text-neon">
+                <!-- Line-art SVG: Financial Intelligence Chart -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18" />
+                  <path d="M7 15l4-4 4 3 5-7" />
+                  <circle cx="20" cy="7" r="1.5" fill="currentColor" />
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slateMuted">PILLAR_01</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-offWhite mb-2.5" data-i18n="p1_title">
+              Financial Intelligence (FININT)
+            </h3>
+            <p class="text-sm sm:text-base text-offWhite/80 leading-relaxed" data-i18n="p1_desc">
+              Systematic collection and analysis of financial indicators.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-neon/10 font-mono text-[11px] text-mint/80">
+            MACRO &bull; RATES &bull; LIQUIDITY &bull; FILINGS
+          </div>
+        </article>
+
+        <!-- Pillar 2: Cross-source correlation -->
+        <article class="tech-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-12 h-12 rounded-xl bg-emeraldDeep/50 border border-neon/35 flex items-center justify-center text-neon">
+                <!-- Line-art SVG: Cross-source Correlation Nodes -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <circle cx="4" cy="6" r="2" />
+                  <circle cx="20" cy="6" r="2" />
+                  <circle cx="4" cy="18" r="2" />
+                  <circle cx="20" cy="18" r="2" />
+                  <line x1="6" y1="7" x2="9.5" y2="10" />
+                  <line x1="18" y1="7" x2="14.5" y2="10" />
+                  <line x1="6" y1="17" x2="9.5" y2="14" />
+                  <line x1="18" y1="17" x2="14.5" y2="14" />
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slateMuted">PILLAR_02</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-offWhite mb-2.5" data-i18n="p2_title">
+              Cross-source correlation
+            </h3>
+            <p class="text-sm sm:text-base text-offWhite/80 leading-relaxed" data-i18n="p2_desc">
+              Linking economic data from fragmented sources (central banks, treasuries, exchanges, regulatory filings).
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-neon/10 font-mono text-[11px] text-mint/80">
+            CENTRAL BANKS &bull; TREASURIES &bull; EXCHANGES
+          </div>
+        </article>
+
+        <!-- Pillar 3: Reproducible observation -->
+        <article class="tech-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-12 h-12 rounded-xl bg-emeraldDeep/50 border border-neon/35 flex items-center justify-center text-neon">
+                <!-- Line-art SVG: Reproducible Observation Shield/Check -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slateMuted">PILLAR_03</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-offWhite mb-2.5" data-i18n="p3_title">
+              Reproducible observation
+            </h3>
+            <p class="text-sm sm:text-base text-offWhite/80 leading-relaxed" data-i18n="p3_desc">
+              Automation protocols that ensure transparency and verifiability.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-neon/10 font-mono text-[11px] text-mint/80">
+            AUDITABILITY &bull; DETERMINISTIC PROTOCOLS
+          </div>
+        </article>
+
+        <!-- Pillar 4: Resilient pipelines -->
+        <article class="tech-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-12 h-12 rounded-xl bg-emeraldDeep/50 border border-neon/35 flex items-center justify-center text-neon">
+                <!-- Line-art SVG: Resilient Pipelines Server Stack -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="6" rx="1.5" />
+                  <rect x="3" y="14" width="18" height="6" rx="1.5" />
+                  <circle cx="7" cy="7" r="1" fill="currentColor" />
+                  <circle cx="7" cy="17" r="1" fill="currentColor" />
+                  <line x1="11" y1="7" x2="17" y2="7" />
+                  <line x1="11" y1="17" x2="17" y2="17" />
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slateMuted">PILLAR_04</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-offWhite mb-2.5" data-i18n="p4_title">
+              Resilient pipelines
+            </h3>
+            <p class="text-sm sm:text-base text-offWhite/80 leading-relaxed" data-i18n="p4_desc">
+              Systems designed for long-term monitoring despite API changes or source instability.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-neon/10 font-mono text-[11px] text-mint/80">
+            FAULT TOLERANCE &bull; SCHEMA DRIFT DEFENSE
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Dual Output Banner -->
+      <div class="mt-8 rounded-2xl bg-gradient-to-r from-emeraldDeep/45 via-charcoal to-charcoal border border-neon/30 p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-neon/15 border border-neon/40 flex items-center justify-center text-neon flex-shrink-0 font-mono font-bold text-sm">
+          2x
+        </div>
+        <p class="text-sm sm:text-base text-offWhite/90 leading-relaxed" data-i18n="dual_output">
+          <strong class="text-neon font-semibold">The output is twofold:</strong> functional open-source intelligence tools and the scientific insights derived from building them.
+        </p>
+      </div>
+    </section>
+
+    <!-- RESEARCH QUESTIONS SECTION -->
+    <section id="research" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-neon/15">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
+        <div>
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon mb-2">
+            <span class="w-2 h-2 rounded-full bg-neon"></span>
+            <span data-i18n="rq_kicker">02 // SCIENTIFIC INQUIRY</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-offWhite tracking-tight" data-i18n="rq_title">
+            Research Questions
+          </h2>
+        </div>
+        <p class="font-mono text-xs text-slateMuted" data-i18n="rq_subtitle">
+          Current investigations explore:
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- RQ 01 -->
+        <div class="tech-card rounded-xl p-5 sm:p-6 flex items-start gap-4 sm:gap-5">
+          <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md bg-emeraldDeep/60 text-neon border border-neon/35 flex-shrink-0 mt-0.5">
+            RQ.01
+          </span>
+          <p class="text-sm sm:text-base text-offWhite/90 leading-relaxed" data-i18n="rq_1">
+            How to design unified abstractions for economic data extraction across heterogeneous sources (REST APIs, static reports, HTML tables, PDFs)?
+          </p>
+        </div>
+
+        <!-- RQ 02 -->
+        <div class="tech-card rounded-xl p-5 sm:p-6 flex items-start gap-4 sm:gap-5">
+          <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md bg-emeraldDeep/60 text-neon border border-neon/35 flex-shrink-0 mt-0.5">
+            RQ.02
+          </span>
+          <p class="text-sm sm:text-base text-offWhite/90 leading-relaxed" data-i18n="rq_2">
+            What is the true cost (accuracy, timeliness, maintenance) of automated FININT pipelines?
+          </p>
+        </div>
+
+        <!-- RQ 03 -->
+        <div class="tech-card rounded-xl p-5 sm:p-6 flex items-start gap-4 sm:gap-5">
+          <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md bg-emeraldDeep/60 text-neon border border-neon/35 flex-shrink-0 mt-0.5">
+            RQ.03
+          </span>
+          <p class="text-sm sm:text-base text-offWhite/90 leading-relaxed" data-i18n="rq_3">
+            Can observation systems survive source failures through graceful degradation and fallback mechanisms?
+          </p>
+        </div>
+
+        <!-- RQ 04 -->
+        <div class="tech-card rounded-xl p-5 sm:p-6 flex items-start gap-4 sm:gap-5">
+          <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md bg-emeraldDeep/60 text-neon border border-neon/35 flex-shrink-0 mt-0.5">
+            RQ.04
+          </span>
+          <p class="text-sm sm:text-base text-offWhite/90 leading-relaxed" data-i18n="rq_4">
+            How do national statistical systems differ architecturally, and what adaptations do cross-economy comparisons require?
+          </p>
+        </div>
+      </div>
+
+      <!-- RESEARCH.md Reference Footer -->
+      <div class="mt-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-charcoal/70 border border-slateMuted/25 text-xs sm:text-sm text-offWhite/80">
+        <svg class="w-4 h-4 text-neon flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+        <span data-i18n="rq_footer">
+          Detailed research threads are documented in each repository's <code class="font-mono text-neon bg-emeraldDeep/40 px-1.5 py-0.5 rounded">RESEARCH.md</code>.
+        </span>
+      </div>
+    </section>
+
+    <!-- PROJECTS & SINGLE SOURCE OF TRUTH -->
+    <section id="projects" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-neon/15">
+      <div class="mb-10 sm:mb-12">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon mb-2">
+          <span class="w-2 h-2 rounded-full bg-neon"></span>
+          <span data-i18n="proj_kicker">03 // ARCHITECTURE &amp; ROADMAPS</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-offWhite tracking-tight" data-i18n="proj_title">
+          Projects &amp; Single Source of Truth
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left CTA Card: EconObs GitHub Projects -->
+        <div class="lg:col-span-5 tech-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between border-neon/35">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon/10 border border-neon/30 font-mono text-xs text-neon">
+              <span>GITHUB PROJECTS</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-offWhite" data-i18n="proj_card_title">
+              Status &amp; Roadmaps
+            </h3>
+            <p class="text-sm sm:text-base text-offWhite/80 leading-relaxed" data-i18n="proj_card_desc">
+              <strong class="text-offWhite">Status and roadmaps</strong> are maintained in the <strong class="text-mint">EconObs GitHub Projects</strong> board, tracking active tools, milestones, and empirical benchmarks.
+            </p>
+          </div>
+
+          <div class="pt-6 mt-6 border-t border-neon/15">
+            <a
+              href="https://github.com/orgs/EconObs/projects"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emeraldDeep/70 hover:bg-neon text-neon hover:text-matrix font-bold text-sm border border-neon/50 transition-all"
+            >
+              <span data-i18n="proj_cta">Open EconObs GitHub Projects</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 4-Item Breakdown of Repository Structure -->
+        <div class="lg:col-span-7 tech-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <p class="text-sm sm:text-base text-offWhite/90 mb-6" data-i18n="proj_repo_intro">
+              Each repository is the <strong class="text-neon">single source of truth</strong> for its tool:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Item 1 -->
+              <div class="p-4 rounded-xl bg-matrix/80 border border-neon/15 hover:border-neon/40 transition-colors">
+                <div class="flex items-center gap-2.5 text-neon mb-2">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                    <rect x="9" y="3" width="6" height="4" rx="1" />
+                    <line x1="9" y1="12" x2="15" y2="12" />
+                    <line x1="9" y1="16" x2="13" y2="16" />
+                  </svg>
+                  <span class="font-mono text-xs font-bold">01 // SPECS</span>
+                </div>
+                <p class="text-sm font-medium text-offWhite/90" data-i18n="proj_item_1">
+                  Core documentation and observation protocols
+                </p>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="p-4 rounded-xl bg-matrix/80 border border-neon/15 hover:border-neon/40 transition-colors">
+                <div class="flex items-center gap-2.5 text-neon mb-2">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <span class="font-mono text-xs font-bold">02 // MATRIX</span>
+                </div>
+                <p class="text-sm font-medium text-offWhite/90" data-i18n="proj_item_2">
+                  Source coverage matrix (badges)
+                </p>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="p-4 rounded-xl bg-matrix/80 border border-neon/15 hover:border-neon/40 transition-colors">
+                <div class="flex items-center gap-2.5 text-neon mb-2">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+                  </svg>
+                  <span class="font-mono text-xs font-bold">03 // THREADS</span>
+                </div>
+                <p class="text-sm font-medium text-offWhite/90" data-i18n="proj_item_3">
+                  Issues and research discussions
+                </p>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="p-4 rounded-xl bg-matrix/80 border border-neon/15 hover:border-neon/40 transition-colors">
+                <div class="flex items-center gap-2.5 text-neon mb-2">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="2" y1="12" x2="22" y2="12" />
+                    <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+                  </svg>
+                  <span class="font-mono text-xs font-bold">04 // I18N</span>
+                </div>
+                <p class="text-sm font-medium text-offWhite/90" data-i18n="proj_item_4">
+                  Multi-language documentation (<code class="font-mono text-xs text-mint">README.pt.md</code>, <code class="font-mono text-xs text-mint">README.es.md</code>, etc.)
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLABORATION SECTION -->
+    <section id="collaboration" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-neon/15">
+      <div class="mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon mb-2">
+          <span class="w-2 h-2 rounded-full bg-neon"></span>
+          <span data-i18n="collab_kicker">04 // OPEN ENGAGEMENT</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-offWhite tracking-tight mb-3" data-i18n="collab_title">
+          Collaboration
+        </h2>
+        <p class="text-sm sm:text-base text-offWhite/80 max-w-3xl" data-i18n="collab_intro">
+          This research benefits from engagement with financial analysts, economists, data scientists, and open data advocates.
+        </p>
+      </div>
+
+      <!-- Technical Resource Matrix Table -->
+      <div class="tech-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-neon/25 bg-emeraldDeep/30 font-mono text-xs uppercase tracking-wider text-mint">
+                <th class="py-4 px-5 sm:px-6" data-i18n="collab_th_resource">Resource</th>
+                <th class="py-4 px-5 sm:px-6" data-i18n="collab_th_purpose">Purpose</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neon/10 text-sm">
+              <tr class="hover:bg-neon/5 transition-colors">
+                <td class="py-4 px-5 sm:px-6 font-mono font-semibold text-neon whitespace-nowrap">
+                  <a href="https://github.com/EconObs/.github/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="hover:underline inline-flex items-center gap-1.5">
+                    <span>Organization CONTRIBUTING.md</span>
+                    <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                  </a>
+                </td>
+                <td class="py-4 px-5 sm:px-6 text-offWhite/85" data-i18n="collab_row_1">
+                  General guidelines for engaging with EconObs
+                </td>
+              </tr>
+              <tr class="hover:bg-neon/5 transition-colors">
+                <td class="py-4 px-5 sm:px-6 font-mono font-semibold text-offWhite whitespace-nowrap">
+                  Repository CONTRIBUTING.md
+                </td>
+                <td class="py-4 px-5 sm:px-6 text-offWhite/85" data-i18n="collab_row_2">
+                  Tool-specific collaboration workflows
+                </td>
+              </tr>
+              <tr class="hover:bg-neon/5 transition-colors">
+                <td class="py-4 px-5 sm:px-6 font-mono text-offWhite whitespace-nowrap">
+                  <span data-i18n="collab_issues_prefix">Issues with</span>
+                  <span class="mx-1 px-2 py-0.5 rounded bg-emeraldDeep/70 text-neon border border-neon/35 text-xs">research</span>
+                  <span data-i18n="collab_issues_suffix">tag</span>
+                </td>
+                <td class="py-4 px-5 sm:px-6 text-offWhite/85" data-i18n="collab_row_3">
+                  Discussions around FININT methodologies
+                </td>
+              </tr>
+              <tr class="hover:bg-neon/5 transition-colors">
+                <td class="py-4 px-5 sm:px-6 font-mono text-offWhite whitespace-nowrap">
+                  <span data-i18n="collab_issues_prefix">Issues with</span>
+                  <span class="mx-1 px-2 py-0.5 rounded bg-neon/15 text-mint border border-mint/35 text-xs">good first issue</span>
+                  <span data-i18n="collab_issues_suffix">tag</span>
+                </td>
+                <td class="py-4 px-5 sm:px-6 text-offWhite/85" data-i18n="collab_row_4">
+                  Entry points for new contributors
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Multi-Language Documentation Callout -->
+      <div class="mt-6 rounded-xl bg-charcoal/90 border border-neon/25 p-5 flex items-start sm:items-center gap-3.5">
+        <div class="w-9 h-9 rounded-lg bg-emeraldDeep/50 border border-neon/30 flex items-center justify-center text-neon flex-shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+          </svg>
+        </div>
+        <p class="text-xs sm:text-sm text-offWhite/85 leading-relaxed" data-i18n="collab_multilang">
+          <strong class="text-neon">Multi-language:</strong> Key documentation is available in Portuguese, Spanish, and English — look for <code class="font-mono text-mint bg-matrix px-1.5 py-0.5 rounded">.pt.md</code>, <code class="font-mono text-mint bg-matrix px-1.5 py-0.5 rounded">.es.md</code> files alongside English versions.
+        </p>
+      </div>
+    </section>
+
+    <!-- RELATED RESEARCH INITIATIVES -->
+    <section id="ecosystem" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-neon/15">
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon mb-2">
+          <span class="w-2 h-2 rounded-full bg-neon"></span>
+          <span data-i18n="eco_kicker">05 // COMPLEMENTARY ORGANIZATIONS</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-offWhite tracking-tight mb-3" data-i18n="eco_title">
+          Related Research Initiatives
+        </h2>
+        <p class="text-sm sm:text-base text-offWhite/80 max-w-3xl" data-i18n="eco_intro">
+          These organizations explore complementary aspects of software engineering and intelligence gathering:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- ws2git Card -->
+        <a
+          href="https://github.com/ws2git"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tech-card rounded-2xl p-6 sm:p-7 block group"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emeraldDeep/50 border border-neon/35 flex items-center justify-center text-neon font-mono font-bold text-sm">
+                &lt;/&gt;
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-neon group-hover:underline">ws2git</h3>
+                <span class="font-mono text-xs text-slateMuted">github.com/ws2git</span>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-slateMuted group-hover:text-neon group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base text-offWhite/85 leading-relaxed" data-i18n="eco_ws2git">
+            Cross-platform Git automation and API portability — the <strong class="text-mint">“how”</strong> of distributed workflow resilience.
+          </p>
+        </a>
+
+        <!-- trace-osint Card -->
+        <a
+          href="https://github.com/trace-osint"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tech-card rounded-2xl p-6 sm:p-7 block group"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emeraldDeep/50 border border-neon/35 flex items-center justify-center text-neon">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-neon group-hover:underline">trace-osint</h3>
+                <span class="font-mono text-xs text-slateMuted">github.com/trace-osint</span>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-slateMuted group-hover:text-neon group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base text-offWhite/85 leading-relaxed" data-i18n="eco_trace">
+            Open Source Intelligence tools and studies — the <strong class="text-mint">“what”</strong> of public data collection.
+          </p>
+        </a>
+      </div>
+
+      <p class="mt-6 text-sm sm:text-base text-slateMuted font-medium" data-i18n="eco_footer">
+        Together, they form a broader investigation into resilient, cross-domain intelligence systems.
+      </p>
+    </section>
+
+    <!-- PACE & CONTEXT -->
+    <section class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-neon/15">
+      <div class="tech-card rounded-2xl p-6 sm:p-8 border-l-4 border-l-neon">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="font-mono text-xs uppercase tracking-widest text-neon font-bold" data-i18n="pace_kicker">
+            PACE &amp; CONTEXT
+          </span>
+        </div>
+        <p class="text-sm sm:text-base text-offWhite/90 leading-relaxed" data-i18n="pace_text">
+          Independent research, conducted alongside professional work. Updates are pragmatic, not performative. Contributions aligned with the research questions are welcome.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER: LICENSE, VERSION & SOCIAL LINKS -->
+  <footer class="relative z-10 border-t border-neon/20 bg-charcoal/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      
+      <!-- Left: Brand & Dual License -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-lg text-neon">EconObs</span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded bg-matrix border border-neon/30 text-mint">v0.1.0</span>
+        </div>
+        <span class="hidden sm:inline text-slateMuted">|</span>
+        <div class="font-mono text-xs text-offWhite/80 flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1">
+          <span><strong class="text-mint">Code:</strong> Apache 2.0</span>
+          <span><strong class="text-mint">Documentation:</strong> CC BY 4.0</span>
+        </div>
+      </div>
+
+      <!-- Right: GitHub & GitLab Badges -->
+      <div class="flex items-center gap-3">
+        <a
+          href="https://github.com/EconObs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-matrix border border-neon/30 hover:border-neon text-xs font-mono font-semibold text-offWhite hover:text-neon transition-all"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+          <span>GitHub</span>
+        </a>
+
+        <a
+          href="https://gitlab.com/EconObs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-matrix border border-neon/30 hover:border-neon text-xs font-mono font-semibold text-offWhite hover:text-neon transition-all"
+        >
+          <svg class="w-4 h-4 text-neon" fill="currentColor" viewBox="0 0 24 24"><path d="M23.955 13.587l-1.342-4.135-2.664-8.189a.455.455 0 00-.867 0L16.418 9.45H7.582L4.918 1.263a.455.455 0 00-.867 0L1.387 9.452.045 13.587a.924.924 0 00.331 1.023L12 23.054l11.624-8.443a.92.92 0 00.331-1.024"/></svg>
+          <span>GitLab</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bilingual EN | PT Content Switcher Script -->
+  <script>
+    const translations = {
+      en: {
+        nav_overview: "Overview",
+        nav_research: "Research",
+        nav_projects: "Projects",
+        nav_collab: "Collaboration",
+        nav_ecosystem: "Ecosystem",
+        hero_subtitle: "Research Laboratory for Financial Intelligence & Economic Observation",
+        hero_mission: "<strong class=\"text-neon font-semibold\">EconObs</strong> investigates the engineering of automated observation systems for economic and financial data — enabling intelligence collection, correlation, and analysis across public and proprietary sources.",
+        hero_quote: "“Intelligence begins with systematic observation.”",
+        pillars_kicker: "01 // INDEPENDENT RESEARCH FOCUS",
+        pillars_title: "Core Engineering & Observation Pillars",
+        p1_title: "Financial Intelligence (FININT)",
+        p1_desc: "Systematic collection and analysis of financial indicators.",
+        p2_title: "Cross-source correlation",
+        p2_desc: "Linking economic data from fragmented sources (central banks, treasuries, exchanges, regulatory filings).",
+        p3_title: "Reproducible observation",
+        p3_desc: "Automation protocols that ensure transparency and verifiability.",
+        p4_title: "Resilient pipelines",
+        p4_desc: "Systems designed for long-term monitoring despite API changes or source instability.",
+        dual_output: "<strong class=\"text-neon font-semibold\">The output is twofold:</strong> functional open-source intelligence tools and the scientific insights derived from building them.",
+        rq_kicker: "02 // SCIENTIFIC INQUIRY",
+        rq_title: "Research Questions",
+        rq_subtitle: "Current investigations explore:",
+        rq_1: "How to design unified abstractions for economic data extraction across heterogeneous sources (REST APIs, static reports, HTML tables, PDFs)?",
+        rq_2: "What is the true cost (accuracy, timeliness, maintenance) of automated FININT pipelines?",
+        rq_3: "Can observation systems survive source failures through graceful degradation and fallback mechanisms?",
+        rq_4: "How do national statistical systems differ architecturally, and what adaptations do cross-economy comparisons require?",
+        rq_footer: "Detailed research threads are documented in each repository's <code class=\"font-mono text-neon bg-emeraldDeep/40 px-1.5 py-0.5 rounded\">RESEARCH.md</code>.",
+        proj_kicker: "03 // ARCHITECTURE & ROADMAPS",
+        proj_title: "Projects & Single Source of Truth",
+        proj_card_title: "Status & Roadmaps",
+        proj_card_desc: "<strong class=\"text-offWhite\">Status and roadmaps</strong> are maintained in the <strong class=\"text-mint\">EconObs GitHub Projects</strong> board, tracking active tools, milestones, and empirical benchmarks.",
+        proj_cta: "Open EconObs GitHub Projects",
+        proj_repo_intro: "Each repository is the <strong class=\"text-neon\">single source of truth</strong> for its tool:",
+        proj_item_1: "Core documentation and observation protocols",
+        proj_item_2: "Source coverage matrix (badges)",
+        proj_item_3: "Issues and research discussions",
+        proj_item_4: "Multi-language documentation (<code class=\"font-mono text-xs text-mint\">README.pt.md</code>, <code class=\"font-mono text-xs text-mint\">README.es.md</code>, etc.)",
+        collab_kicker: "04 // OPEN ENGAGEMENT",
+        collab_title: "Collaboration",
+        collab_intro: "This research benefits from engagement with financial analysts, economists, data scientists, and open data advocates.",
+        collab_th_resource: "Resource",
+        collab_th_purpose: "Purpose",
+        collab_row_1: "General guidelines for engaging with EconObs",
+        collab_row_2: "Tool-specific collaboration workflows",
+        collab_issues_prefix: "Issues with",
+        collab_issues_suffix: "tag",
+        collab_row_3: "Discussions around FININT methodologies",
+        collab_row_4: "Entry points for new contributors",
+        collab_multilang: "<strong class=\"text-neon\">Multi-language:</strong> Key documentation is available in Portuguese, Spanish, and English — look for <code class=\"font-mono text-mint bg-matrix px-1.5 py-0.5 rounded\">.pt.md</code>, <code class=\"font-mono text-mint bg-matrix px-1.5 py-0.5 rounded\">.es.md</code> files alongside English versions.",
+        eco_kicker: "05 // COMPLEMENTARY ORGANIZATIONS",
+        eco_title: "Related Research Initiatives",
+        eco_intro: "These organizations explore complementary aspects of software engineering and intelligence gathering:",
+        eco_ws2git: "Cross-platform Git automation and API portability — the <strong class=\"text-mint\">“how”</strong> of distributed workflow resilience.",
+        eco_trace: "Open Source Intelligence tools and studies — the <strong class=\"text-mint\">“what”</strong> of public data collection.",
+        eco_footer: "Together, they form a broader investigation into resilient, cross-domain intelligence systems.",
+        pace_kicker: "PACE & CONTEXT",
+        pace_text: "Independent research, conducted alongside professional work. Updates are pragmatic, not performative. Contributions aligned with the research questions are welcome."
+      },
+      pt: {
+        nav_overview: "Visão Geral",
+        nav_research: "Pesquisa",
+        nav_projects: "Projetos",
+        nav_collab: "Colaboração",
+        nav_ecosystem: "Ecossistema",
+        hero_subtitle: "Laboratório de Pesquisa em Inteligência Financeira e Observação Econômica",
+        hero_mission: "O <strong class=\"text-neon font-semibold\">EconObs</strong> investiga a engenharia de sistemas automatizados de observação para dados econômicos e financeiros — viabilizando coleta, correlação e análise de inteligência em fontes públicas e proprietárias.",
+        hero_quote: "“A inteligência começa com a observação sistemática.”",
+        pillars_kicker: "01 // FOCO DE PESQUISA INDEPENDENTE",
+        pillars_title: "Pilares de Engenharia e Observação",
+        p1_title: "Inteligência Financeira (FININT)",
+        p1_desc: "Coleta sistemática e análise de indicadores financeiros.",
+        p2_title: "Correlação entre fontes",
+        p2_desc: "Vinculação de dados econômicos de fontes fragmentadas (bancos centrais, tesouros nacionais, bolsas e registros regulatórios).",
+        p3_title: "Observação reproduzível",
+        p3_desc: "Protocolos de automação que garantem transparência e verificabilidade.",
+        p4_title: "Pipelines resilientes",
+        p4_desc: "Sistemas projetados para monitoramento de longo prazo apesar de mudanças em APIs ou instabilidade das fontes.",
+        dual_output: "<strong class=\"text-neon font-semibold\">O resultado é duplo:</strong> ferramentas funcionais de inteligência de código aberto e os insights científicos derivados de sua construção.",
+        rq_kicker: "02 // INVESTIGAÇÃO CIENTÍFICA",
+        rq_title: "Questões de Pesquisa",
+        rq_subtitle: "As investigações atuais exploram:",
+        rq_1: "Como projetar abstrações unificadas para extração de dados econômicos em fontes heterogêneas (APIs REST, relatórios estáticos, tabelas HTML, PDFs)?",
+        rq_2: "Qual é o custo real (precisão, pontualidade, manutenção) de pipelines automatizados de FININT?",
+        rq_3: "Os sistemas de observação conseguem sobreviver a falhas de fontes por meio de degradação graciosa e mecanismos de fallback?",
+        rq_4: "Como os sistemas estatísticos nacionais diferem arquiteturalmente e quais adaptações as comparações entre economias exigem?",
+        rq_footer: "Linhas detalhadas de pesquisa são documentadas no arquivo <code class=\"font-mono text-neon bg-emeraldDeep/40 px-1.5 py-0.5 rounded\">RESEARCH.md</code> de cada repositório.",
+        proj_kicker: "03 // ARQUITETURA E ROADMAPS",
+        proj_title: "Projetos & Fonte Única da Verdade",
+        proj_card_title: "Status & Roadmaps",
+        proj_card_desc: "<strong class=\"text-offWhite\">Status e roadmaps</strong> são mantidos no painel <strong class=\"text-mint\">EconObs GitHub Projects</strong>, acompanhando ferramentas ativas, marcos e benchmarks empíricos.",
+        proj_cta: "Abrir EconObs GitHub Projects",
+        proj_repo_intro: "Cada repositório é a <strong class=\"text-neon\">fonte única da verdade</strong> para sua ferramenta:",
+        proj_item_1: "Documentação principal e protocolos de observação",
+        proj_item_2: "Matriz de cobertura de fontes (badges)",
+        proj_item_3: "Issues e discussões de pesquisa",
+        proj_item_4: "Documentação multilíngue (<code class=\"font-mono text-xs text-mint\">README.pt.md</code>, <code class=\"font-mono text-xs text-mint\">README.es.md</code>, etc.)",
+        collab_kicker: "04 // ENGAJAMENTO ABERTO",
+        collab_title: "Colaboração",
+        collab_intro: "Esta pesquisa se beneficia da colaboração com analistas financeiros, economistas, cientistas de dados e defensores de dados abertos.",
+        collab_th_resource: "Recurso",
+        collab_th_purpose: "Finalidade",
+        collab_row_1: "Diretrizes gerais para colaborar com o EconObs",
+        collab_row_2: "Fluxos de colaboração específicos de cada ferramenta",
+        collab_issues_prefix: "Issues com a tag",
+        collab_issues_suffix: "",
+        collab_row_3: "Discussões sobre metodologias de FININT",
+        collab_row_4: "Pontos de entrada para novos contribuidores",
+        collab_multilang: "<strong class=\"text-neon\">Multilíngue:</strong> A documentação principal está disponível em português, espanhol e inglês — procure por arquivos <code class=\"font-mono text-mint bg-matrix px-1.5 py-0.5 rounded\">.pt.md</code> e <code class=\"font-mono text-mint bg-matrix px-1.5 py-0.5 rounded\">.es.md</code> junto às versões em inglês.",
+        eco_kicker: "05 // ORGANIZAÇÕES COMPLEMENTARES",
+        eco_title: "Iniciativas de Pesquisa Relacionadas",
+        eco_intro: "Estas organizações exploram aspectos complementares de engenharia de software e coleta de inteligência:",
+        eco_ws2git: "Automação Git multiplataforma e portabilidade de APIs — o <strong class=\"text-mint\">“como”</strong> da resiliência em fluxos distribuídos.",
+        eco_trace: "Ferramentas e estudos de Open Source Intelligence — o <strong class=\"text-mint\">“quê”</strong> da coleta de dados públicos.",
+        eco_footer: "Juntas, formam uma investigação mais ampla sobre sistemas de inteligência resilientes e interdomínios.",
+        pace_kicker: "RITMO & CONTEXTO",
+        pace_text: "Pesquisa independente, conduzida paralelamente ao trabalho profissional. As atualizações são pragmáticas, não performáticas. Contribuições alinhadas às questões de pesquisa são bem-vindas."
+      }
+    };
+
+    function setLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+
+      // Update all elements with data-i18n attribute
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      // Update active README badge indicator
+      const badge = document.getElementById('active-readme-badge');
+      if (badge) {
+        badge.textContent = lang === 'pt' ? 'README.pt.md' : 'README.md';
+      }
+
+      // Toggle button visual state
+      const btnEn = document.getElementById('btn-lang-en');
+      const btnPt = document.getElementById('btn-lang-pt');
+
+      if (lang === 'en') {
+        btnEn.className = 'px-2.5 py-1 rounded-md font-bold transition-all bg-neon text-matrix shadow-sm cursor-pointer';
+        btnPt.className = 'px-2.5 py-1 rounded-md font-medium text-slateMuted hover:text-offWhite transition-all cursor-pointer';
+      } else {
+        btnPt.className = 'px-2.5 py-1 rounded-md font-bold transition-all bg-neon text-matrix shadow-sm cursor-pointer';
+        btnEn.className = 'px-2.5 py-1 rounded-md font-medium text-slateMuted hover:text-offWhite transition-all cursor-pointer';
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
